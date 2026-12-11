@@ -11,7 +11,10 @@
           "dates": [
             {
               "startDate": "1879-12-13",
-              "endDate": "1942-09-30"
+              "endDate": "1942-09-30",
+              "edtf": "1879-12-13/1942-09-30",
+              "edtfStart": "1879-12-13",
+              "edtfEnd": "1942-09-30"
             }
           ],
           "lastName": null,
