@@ -9,6 +9,9 @@
       dates {
         startDate
         endDate
+        edtf
+        edtfStart
+        edtfEnd
       }
       lastName
       firstName

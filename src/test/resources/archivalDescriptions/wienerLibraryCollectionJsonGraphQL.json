@@ -73,7 +73,10 @@
             "dates": [
               {
                 "startDate": "1957-01-30",
-                "endDate": "1957-07-18"
+                "endDate": "1957-07-18",
+                "edtf": "1957-01-30/1957-07-18",
+                "edtfStart": "1957-01-30",
+                "edtfEnd": "1957-07-18"
               }
             ],
             "archivistNote": null,

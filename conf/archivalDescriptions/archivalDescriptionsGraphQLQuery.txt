@@ -16,6 +16,9 @@
         dates {
           startDate
           endDate
+          edtf
+          edtfStart
+          edtfEnd
         }
         archivistNote
         archivalHistory
