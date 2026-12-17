@@ -1,6 +1,7 @@
 package eu.ehri_project.ehri_kg.processors
 
 import eu.ehri_project.ehri_kg.graphql.GraphQLClient
+import eu.ehri_project.ehri_kg.helpers.AuditLogs
 import eu.ehri_project.ehri_kg.helpers.Config
 import eu.ehri_project.ehri_kg.helpers.SourceHelper
 import eu.ehri_project.ehri_kg.model.EHRIEvent
@@ -126,24 +127,24 @@ abstract class UpdatesProcessor(config: Config, private val graphQLClient: Graph
         return ShExMLMappingLauncherProxy().convert(mappingRules, graphQLResponse)
     }
 
-    fun create(newContent: Dataset): List<String> {
+    fun create(newContent: Dataset, event: EHRIEvent? = null): List<String> {
         logger.info { "Launching INSERT query against the SPARQL endpoint" }
-        return execute(insertQuery(newContent))
+        return execute(insertQuery(newContent), event)
     }
 
     fun delete(event: EHRIEvent): List<String> {
         logger.info { "Launching DELETE query against the SPARQL endpoint" }
-        return execute(deleteQuery(event))
+        return execute(deleteQuery(event), event)
     }
 
     fun replace(event: EHRIEvent, newContent: Dataset): List<String> {
         logger.info { "Launching DELETE and INSERT query against the SPARQL endpoint" }
-        return execute("${deleteQuery(event)} ;\n${insertQuery(newContent)}")
+        return execute("${deleteQuery(event)} ;\n${insertQuery(newContent)}", event)
     }
 
     fun update(event: EHRIEvent, newContent: Dataset): List<String> {
         return when(event.eventType) {
-            EHRIEventTypes.CREATE -> create(newContent)
+            EHRIEventTypes.CREATE -> create(newContent, event)
             EHRIEventTypes.DELETE -> delete(event)
             EHRIEventTypes.UPDATE -> replace(event, newContent)
             else -> error("Event ${event.eventType} not supported")
@@ -171,9 +172,10 @@ abstract class UpdatesProcessor(config: Config, private val graphQLClient: Graph
     private fun deleteQuery(event: EHRIEvent): String =
         replaceEntityId(event, SourceHelper.readFile(deleteSparqlQuery))
 
-    private fun execute(query: String): List<String> {
+    private fun execute(query: String, event: EHRIEvent?): List<String> {
         logger.debug { "Update query: $query" }
         sparqlStore.update(query)
+        AuditLogs.update(event, query)
         return listOf(query)
     }
 
