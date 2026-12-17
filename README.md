@@ -17,6 +17,7 @@ Options:
   -m, --mapping=<text>  The mapping rules to be processed by shexml-streaming. Default: conf/ehri_sse_mapping.shexml
   -c, --conf=<text>     The properties file with the entities configurations. Default: conf/config.properties
   -o, --output=<text>   File path where to store the reports of this service. Example: output.jsonl
+  --logDir=<text>       Directory for the events log, events.log, and the log of the SPARQL updates executed, sparql.log, which roll over daily. Default: logs
   --kafkaServer=<text>  Kafka topic where to push the reports of this service. Example: localhost:9092
   --kafkaTopic=<text>   Kafka topic where to push the reports of this service. Example: my-topic
   -h, --help            Show this message and exit

@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import eu.ehri_project.ehri_kg.consumers.EHRISSEConsumer
 import eu.ehri_project.ehri_kg.database.DatabaseManager
+import eu.ehri_project.ehri_kg.helpers.AuditLogs
 import eu.ehri_project.ehri_kg.helpers.Config
 import eu.ehri_project.ehri_kg.helpers.KafkaEmitter
 import eu.ehri_project.ehri_kg.helpers.SourceHelper
@@ -16,6 +17,7 @@ import eu.ehri_project.ehri_kg.processors.EHRIUpdatesProcessor
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import kotlinx.serialization.json.Json
+import java.io.File
 
 fun main(args: Array<String>) {
     EhriKgUpdateService().main(args)
@@ -32,6 +34,9 @@ class EhriKgUpdateService : CliktCommand() {
         .default("conf/config.properties")
     val outputToFile by option("-o", "--output",
             help="File path where to store the reports of this service. Example: output.jsonl")
+    val logDir by option("--logDir",
+            help="Directory for the events log, events.log, and the log of the SPARQL updates executed, sparql.log, which roll over daily. Default: logs")
+        .default("logs")
     val kafkaOptions by KafkaOptions().cooccurring()
 
 
@@ -41,6 +46,8 @@ class EhriKgUpdateService : CliktCommand() {
         val lastEventId = config.get("resumeFromEventId").ifEmpty { null }
         val observable = EHRISSEConsumer(mappingFile, lastEventId = lastEventId).processEvents()
         val database = DatabaseManager(config)
+        AuditLogs.enable(File(logDir))
+        logger.info { "Logging the events to $logDir/events.log and the SPARQL updates to $logDir/sparql.log" }
         HttpClient().use { httpClient ->
             EHRIUpdatesProcessor(config, httpClient)
                 .process(observable)

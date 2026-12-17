@@ -3,6 +3,7 @@ package eu.ehri_project.ehri_kg.processors
 import eu.ehri_project.ehri_kg.database.DatabaseManager
 import eu.ehri_project.ehri_kg.graphql.GraphQLClient
 import eu.ehri_project.ehri_kg.graphql.GraphQLQueryProcessor
+import eu.ehri_project.ehri_kg.helpers.AuditLogs
 import eu.ehri_project.ehri_kg.helpers.Config
 import eu.ehri_project.ehri_kg.helpers.SourceHelper
 import eu.ehri_project.ehri_kg.model.EHRIEvent
@@ -53,6 +54,7 @@ class EHRIUpdatesProcessor(val config: Config, graphQLClient: GraphQLClient, spa
             with(updatesProcessorFactory.createUpdateProcessor(selectEntityTypeCase(event.type, event.id))) {
                 if(!previousEventErroredOrNotProcessed && database.checkIfSuccessfullyProcessed(event)) {
                     logger.info { "Skipping the event as it was already successfully processed in a previous run: $event" }
+                    AuditLogs.event(event, "skipped")
                     return emptyEventReport
                 } else {
                     previousEventErroredOrNotProcessed = true
@@ -60,13 +62,16 @@ class EHRIUpdatesProcessor(val config: Config, graphQLClient: GraphQLClient, spa
                     val executedQueries = process(event)
                     val dataAfter = getDataStatus(event)
                     val dataDiff = compareGraphs(dataBefore, dataAfter)
+                    AuditLogs.event(event, "processed")
                     return EHRIUpdateReport(event, executedQueries, dataDiff)
                 }
             }
         } catch (e: UnsupportedEntityTypeException) {
             logger.debug { "Skipping event ${event.eventId}: ${e.message}" }
+            AuditLogs.event(event, "ignored")
             return emptyEventReport
         } catch (e: Exception) {
+            AuditLogs.event(event, "failed: ${e.message?.lines()?.first() ?: e::class.simpleName}")
             return EHRIUpdateReport(event, emptyList(), emptyList(), e.stackTraceToString())
         }
     }
