@@ -274,13 +274,10 @@ class HistoricalAgentsUpdatesProcessor(
     sparqlStore: SparqlStore
 ) : UpdatesProcessor(config, graphQLClient, sparqlStore) {
     override fun replaceEntityId(event: EHRIEvent, fileContent: String): String {
-        // e.g. ehri_pers-001774 -> ehri-pers/001774, except for families, ehri_fm, which the corporate bodies mapping
-        // rules map as ehri-families/<identifier>
-        // TODO: rename ehri-families/ to ehri-fm/, after the family's set, here and in the mapping rules' functions
-        val eventId = if (event.id.startsWith("ehri_fm-")) event.id.replaceFirst("ehri_fm-", "ehri-families\\/")
-            else event.id
-                .replaceFirst("-", "\\/")
-                .replaceFirst('_', '-')
+        // e.g. ehri_pers-001774 -> ehri-pers/001774, as the mapping rules' vocabularyPath function does
+        val eventId = event.id
+            .replaceFirst("-", "\\/")
+            .replaceFirst('_', '-')
         return fileContent.replace("<\$entityId>", eventId)
     }
 }
