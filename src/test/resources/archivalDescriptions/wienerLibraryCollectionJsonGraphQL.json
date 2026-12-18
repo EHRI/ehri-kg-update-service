@@ -4,6 +4,15 @@
       "items": [{
         "id": "gb-003348-wl3000_9_1-1",
         "type": "DocumentaryUnit",
+        "subjects": [
+          {
+            "item": {
+              "id": "ehri_terms-1074",
+              "type": "CvocConcept"
+            }
+          }
+        ],
+        "creators": [],
         "identifier": "WL3000/9/1/1",
         "otherIdentifiers": [
           "104218"
